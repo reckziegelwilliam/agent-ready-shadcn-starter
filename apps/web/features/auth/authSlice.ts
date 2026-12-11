@@ -1,6 +1,6 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
 
-import { API_URL } from '@/lib/api';
+import { API_URL, errorMessage, readJson } from '@/lib/api';
 
 export interface User {
   id: string;
@@ -36,10 +36,9 @@ export const loginUser = createAsyncThunk(
       throw new Error('Unable to connect. Please check your internet connection and try again.');
     }
     if (!res.ok) {
-      const data = await res.json();
-      throw new Error(data.message || 'Login failed');
+      throw new Error(await errorMessage(res, 'Login failed'));
     }
-    return res.json();
+    return readJson<{ user: User; token: string }>(res, 'Login failed');
   },
 );
 
@@ -57,10 +56,9 @@ export const registerUser = createAsyncThunk(
       throw new Error('Unable to connect. Please check your internet connection and try again.');
     }
     if (!res.ok) {
-      const body = await res.json();
-      throw new Error(body.message || 'Registration failed');
+      throw new Error(await errorMessage(res, 'Registration failed'));
     }
-    return res.json();
+    return readJson<{ user: User; token: string }>(res, 'Registration failed');
   },
 );
 
@@ -78,10 +76,9 @@ export const forgotPassword = createAsyncThunk(
       throw new Error('Unable to connect. Please check your internet connection and try again.');
     }
     if (!res.ok) {
-      const body = await res.json();
-      throw new Error(body.message || 'Request failed');
+      throw new Error(await errorMessage(res, 'Request failed'));
     }
-    return res.json();
+    return readJson<{ message: string }>(res, 'Request failed');
   },
 );
 

@@ -19,3 +19,32 @@ export const API_URL = configured || DEMO_API_BASE
 
 /** True when requests go to the built-in demo route handlers (same origin). */
 export const IS_DEMO_API = API_URL.startsWith("/")
+
+/**
+ * A message for a failed response that is safe to show the user.
+ *
+ * 4xx messages are written for users (validation, "email already exists"), so
+ * they pass through. 5xx bodies and unparseable bodies can carry internals
+ * (stack traces, hostnames, driver errors), so those get `fallback`.
+ */
+export async function errorMessage(res: Response, fallback: string): Promise<string> {
+  if (res.status >= 500) return fallback
+  try {
+    const body = await res.json()
+    const message = body?.message
+    if (Array.isArray(message) && message.length > 0) return message.join(". ")
+    if (typeof message === "string" && message) return message
+  } catch {
+    // Not JSON: fall through.
+  }
+  return fallback
+}
+
+/** Parse a successful response, failing with `fallback` instead of the parser's message. */
+export async function readJson<T>(res: Response, fallback: string): Promise<T> {
+  try {
+    return (await res.json()) as T
+  } catch {
+    throw new Error(fallback)
+  }
+}

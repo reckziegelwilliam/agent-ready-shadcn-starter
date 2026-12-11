@@ -1,6 +1,6 @@
 import { createSlice, createAsyncThunk, PayloadAction } from '@reduxjs/toolkit';
 
-import { API_URL } from '@/lib/api';
+import { API_URL, errorMessage, readJson } from '@/lib/api';
 
 export const ACCEPTED_IMAGE_TYPES = [
   'image/jpeg',
@@ -63,10 +63,9 @@ export const fetchUploadedFiles = createAsyncThunk(
   async () => {
     const res = await fetch(`${API_URL}/uploads`);
     if (!res.ok) {
-      const data = await res.json();
-      throw new Error(data.message || 'Failed to fetch uploaded files');
+      throw new Error(await errorMessage(res, 'Failed to fetch uploaded files'));
     }
-    return res.json() as Promise<UploadedFile[]>;
+    return readJson<UploadedFile[]>(res, 'Failed to fetch uploaded files');
   },
 );
 
@@ -109,11 +108,10 @@ export const uploadFile = createAsyncThunk(
     });
 
     if (!res.ok) {
-      const data = await res.json();
-      throw new Error(data.message || 'Upload failed. Please try again.');
+      throw new Error(await errorMessage(res, 'Upload failed. Please try again.'));
     }
 
-    const uploaded = (await res.json()) as UploadedFile;
+    const uploaded = await readJson<UploadedFile>(res, 'Upload failed. Please try again.');
     return { fileId, uploaded };
   },
 );
@@ -125,8 +123,7 @@ export const deleteUploadedFile = createAsyncThunk(
       method: 'DELETE',
     });
     if (!res.ok) {
-      const data = await res.json();
-      throw new Error(data.message || 'Failed to delete file');
+      throw new Error(await errorMessage(res, 'Failed to delete file'));
     }
     return id;
   },
