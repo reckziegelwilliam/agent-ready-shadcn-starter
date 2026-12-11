@@ -115,7 +115,7 @@ export function Nav() {
         {/* Right: GitHub + Mobile toggle */}
         <div className="flex items-center gap-1">
           <a
-            href="https://github.com/liamreckziegel/shadcn-ai"
+            href="https://github.com/reckziegelwilliam/agent-ready-shadcn-starter"
             target="_blank"
             rel="noopener noreferrer"
             className="hidden items-center gap-1.5 rounded-md px-2.5 py-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground md:flex"
@@ -181,7 +181,7 @@ export function Nav() {
             <Separator className="my-1" />
 
             <a
-              href="https://github.com/liamreckziegel/shadcn-ai"
+              href="https://github.com/reckziegelwilliam/agent-ready-shadcn-starter"
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => setMobileOpen(false)}
