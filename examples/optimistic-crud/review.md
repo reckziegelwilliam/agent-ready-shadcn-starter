@@ -62,6 +62,8 @@ This document captures lessons from building the optimistic CRUD task list with 
 
 **Lesson:** Toast notifications must cover both success and failure paths. AI agents handle the happy path first and often skip the error path for toasts, even when the rollback logic itself is correct.
 
+**Update (Dec 2026):** this fix was incomplete. The `toast.error()` calls were in place, but no `<Toaster />` was mounted anywhere in the app, so no toast ever rendered. Unit tests passed because they never render the real page. A browser check that forced a failed create found it: the row rolled back and the user saw nothing. The Toaster now lives in `components/app-providers.tsx`, with a test that fails if it goes missing.
+
 ## Acceptance Criteria Results
 
 | AC   | Description                                     | Status |

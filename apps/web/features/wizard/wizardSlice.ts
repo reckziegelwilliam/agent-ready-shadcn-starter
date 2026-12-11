@@ -1,6 +1,6 @@
 import { createSlice, createAsyncThunk, PayloadAction } from '@reduxjs/toolkit';
 
-import { API_URL } from '@/lib/api';
+import { API_URL, errorMessage, readJson } from '@/lib/api';
 
 export interface PersonalInfo {
   firstName: string;
@@ -61,10 +61,9 @@ export const submitWizard = createAsyncThunk(
       body: JSON.stringify(data),
     });
     if (!res.ok) {
-      const body = await res.json();
-      throw new Error(body.message || 'Submission failed');
+      throw new Error(await errorMessage(res, 'Submission failed'));
     }
-    return res.json();
+    return readJson<{ message: string; onboardingId: string }>(res, 'Submission failed');
   },
 );
 

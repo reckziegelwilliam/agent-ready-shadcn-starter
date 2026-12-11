@@ -1,6 +1,6 @@
 import { createSlice, createAsyncThunk, nanoid, PayloadAction } from '@reduxjs/toolkit';
 
-import { API_URL } from '@/lib/api';
+import { API_URL, errorMessage, readJson } from '@/lib/api';
 
 export interface Task {
   id: string;
@@ -35,10 +35,9 @@ export const fetchTasks = createAsyncThunk('tasks/fetchTasks', async () => {
     );
   }
   if (!res.ok) {
-    const data = await res.json();
-    throw new Error(data.message || 'Failed to fetch tasks');
+    throw new Error(await errorMessage(res, 'Failed to fetch tasks'));
   }
-  return res.json() as Promise<Task[]>;
+  return readJson<Task[]>(res, 'Failed to fetch tasks');
 });
 
 export const createTask = createAsyncThunk(
@@ -62,10 +61,9 @@ export const createTask = createAsyncThunk(
       return rejectWithValue('Unable to connect. Please try again.');
     }
     if (!res.ok) {
-      const data = await res.json();
-      return rejectWithValue(data.message || 'Failed to create task');
+      return rejectWithValue(await errorMessage(res, 'Failed to create task'));
     }
-    return { serverTask: (await res.json()) as Task, tempId: task.tempId };
+    return { serverTask: await readJson<Task>(res, 'Failed to create task'), tempId: task.tempId };
   },
 );
 
@@ -86,10 +84,9 @@ export const updateTask = createAsyncThunk(
       return rejectWithValue('Unable to connect. Please try again.');
     }
     if (!res.ok) {
-      const data = await res.json();
-      return rejectWithValue(data.message || 'Failed to update task');
+      return rejectWithValue(await errorMessage(res, 'Failed to update task'));
     }
-    return res.json() as Promise<Task>;
+    return readJson<Task>(res, 'Failed to update task');
   },
 );
 
@@ -105,8 +102,7 @@ export const deleteTask = createAsyncThunk(
       return rejectWithValue('Unable to connect. Please try again.');
     }
     if (!res.ok) {
-      const data = await res.json();
-      return rejectWithValue(data.message || 'Failed to delete task');
+      return rejectWithValue(await errorMessage(res, 'Failed to delete task'));
     }
     return id;
   },

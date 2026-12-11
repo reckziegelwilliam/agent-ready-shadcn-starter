@@ -1,8 +1,7 @@
 import { Geist, Geist_Mono } from "next/font/google"
 
 import "@workspace/ui/globals.css"
-import { ThemeProvider } from "@/components/theme-provider"
-import { StoreProvider } from "@/lib/store/provider"
+import { AppProviders } from "@/components/app-providers"
 import { NavWrapper } from "@/components/nav-wrapper"
 import { cn } from "@workspace/ui/lib/utils";
 
@@ -25,12 +24,10 @@ export default function RootLayout({
       className={cn("antialiased", fontMono.variable, "font-sans", geist.variable)}
     >
       <body>
-        <StoreProvider>
-          <ThemeProvider>
-            <NavWrapper />
-            {children}
-          </ThemeProvider>
-        </StoreProvider>
+        <AppProviders>
+          <NavWrapper />
+          {children}
+        </AppProviders>
       </body>
     </html>
   )

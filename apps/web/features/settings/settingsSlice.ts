@@ -1,6 +1,6 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
 
-import { API_URL } from '@/lib/api';
+import { API_URL, errorMessage, readJson } from '@/lib/api';
 
 export interface Settings {
   profile: {
@@ -38,10 +38,9 @@ export const fetchSettings = createAsyncThunk(
   async () => {
     const res = await fetch(`${API_URL}/settings`);
     if (!res.ok) {
-      const data = await res.json();
-      throw new Error(data.message || 'Failed to load settings');
+      throw new Error(await errorMessage(res, 'Failed to load settings'));
     }
-    return res.json() as Promise<Settings>;
+    return readJson<Settings>(res, 'Failed to load settings');
   },
 );
 
@@ -54,10 +53,9 @@ export const updateProfile = createAsyncThunk(
       body: JSON.stringify(data),
     });
     if (!res.ok) {
-      const body = await res.json();
-      throw new Error(body.message || 'Failed to update profile');
+      throw new Error(await errorMessage(res, 'Failed to update profile'));
     }
-    return res.json() as Promise<Settings>;
+    return readJson<Settings>(res, 'Failed to update profile');
   },
 );
 
@@ -74,10 +72,9 @@ export const updateNotifications = createAsyncThunk(
       body: JSON.stringify(data),
     });
     if (!res.ok) {
-      const body = await res.json();
-      throw new Error(body.message || 'Failed to update notifications');
+      throw new Error(await errorMessage(res, 'Failed to update notifications'));
     }
-    return res.json() as Promise<Settings>;
+    return readJson<Settings>(res, 'Failed to update notifications');
   },
 );
 
@@ -93,10 +90,9 @@ export const updateAppearance = createAsyncThunk(
       body: JSON.stringify(data),
     });
     if (!res.ok) {
-      const body = await res.json();
-      throw new Error(body.message || 'Failed to update appearance');
+      throw new Error(await errorMessage(res, 'Failed to update appearance'));
     }
-    return res.json() as Promise<Settings>;
+    return readJson<Settings>(res, 'Failed to update appearance');
   },
 );
 
